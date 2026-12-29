@@ -1,0 +1,39 @@
+{
+  "db": {
+    "teachers": [],
+    "students": [
+      {
+        "name": "Raj Kumar",
+        "roll": "002",
+        "phone": "12345789562",
+        "email": "kumarraj@gmail.com",
+        "course": "DCA",
+        "admission": "2026-12-29",
+        "id": "my8eg263"
+      },
+      {
+        "name": "Ram ",
+        "roll": "001",
+        "phone": "1234567890",
+        "email": "vinodwork1626@gmail.com",
+        "course": "DCA",
+        "admission": "2026-12-29",
+        "id": "my8eept6"
+      }
+    ],
+    "attendance": [],
+    "exams": [],
+    "results": [],
+    "leave": [],
+    "courses": [],
+    "fees": [],
+    "certificates": []
+  },
+  "settings": {
+    "name": "VINXIFY INSTITUTE",
+    "email": "vinxifygroup@gmail.com",
+    "phone": "9816261626",
+    "address": "Anni, District Kullu, Himachal Pradesh"
+  },
+  "exportedAt": "2026-12-29T07:43:27.049Z"
+}

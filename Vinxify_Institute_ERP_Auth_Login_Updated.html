@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vinxify Institute ERP</title>
+<style>
+:root{--navy:#14213d;--blue:#2563eb;--bg:#f3f6fb;--card:#fff;--text:#1f2937;--muted:#64748b;--line:#e5eaf1;--green:#15803d;--red:#b91c1c}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
+header{background:linear-gradient(120deg,#14213d,#244b86);color:#fff;padding:18px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:22px;margin:0}header small{opacity:.8}.brandline{font-size:12px;margin-top:5px}
+.shell{display:flex;min-height:calc(100vh - 75px)}aside{width:230px;background:var(--navy);padding:16px 10px;flex-shrink:0}
+nav button{display:block;width:100%;text-align:left;background:transparent;color:#dbeafe;border:0;padding:12px 14px;border-radius:8px;margin:3px 0;cursor:pointer;font-size:14px}
+nav button:hover,nav button.active{background:#2d4773;color:white}
+main{padding:24px;width:100%;max-width:1500px;margin:auto}.page{display:none}.page.active{display:block}
+h2{margin:0 0 18px;font-size:23px}.muted{color:var(--muted);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:14px;margin-bottom:22px}
+.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:17px;box-shadow:0 2px 8px #14213d08}
+.card strong{display:block;font-size:27px;margin-top:8px;color:var(--navy)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+input,select,textarea{border:1px solid #cbd5e1;border-radius:7px;padding:10px;background:#fff;color:var(--text);font:inherit;min-width:0}
+input,select{height:39px}textarea{width:100%;min-height:75px}
+button.primary,.primary{background:var(--blue);color:#fff;border:0;border-radius:7px;padding:10px 15px;cursor:pointer}
+button.secondary{background:#e8eef9;color:#18345e;border:0;border-radius:7px;padding:10px 13px;cursor:pointer}
+button.danger{background:#fee2e2;color:var(--red);border:0;border-radius:6px;padding:7px 10px;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.tablewrap{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:650px}th,td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--line);font-size:13px}th{background:#f8fafc;color:#475569;font-weight:700}tr:last-child td{border-bottom:0}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:11px;margin-bottom:12px}
+.formgrid label{font-size:12px;color:#475569;display:flex;flex-direction:column;gap:5px}
+.formpanel{margin-bottom:18px}.formpanel h3{font-size:16px;margin:0 0 13px}
+.tag{padding:4px 8px;border-radius:20px;background:#e0f2fe;color:#075985;font-size:11px}
+.empty{padding:25px;text-align:center;color:var(--muted)}
+.actions{white-space:nowrap}.actions button{margin-right:4px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:760px){.shell{display:block}aside{width:100%;padding:8px}nav{display:flex;overflow:auto;gap:5px}nav button{white-space:nowrap;width:auto;padding:10px}main{padding:15px}header{padding:15px}}
+</style>
+
+<style>
+body:not(.authenticated) header,body:not(.authenticated) .shell{display:none!important}
+#authGate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px;background:linear-gradient(135deg,#14213d,#244b86)}
+body.authenticated #authGate{display:none}
+.auth-card{width:min(100%,420px);background:#fff;border-radius:16px;padding:26px;box-shadow:0 18px 55px #0003}
+.auth-card h2{margin:0 0 8px;color:#14213d}.auth-card p{color:#64748b;font-size:13px;line-height:1.5}
+.auth-card label{display:block;margin:14px 0 6px;font-size:13px;color:#334155}
+.auth-card input{width:100%;height:44px;margin-top:6px}
+.auth-card button{width:100%;margin-top:18px;height:44px}
+#authMessage{min-height:18px;color:#b91c1c;font-size:13px;margin-top:12px}
+#logoutBtn{margin-left:8px}
+</style>
+</head>
+<body>
+<div id="authGate"><div class="auth-card">
+<h2>VINXIFY INSTITUTE</h2><p>A unit of VINXIFY GROUP · Secure ERP Login</p>
+<form id="authLoginForm">
+<label>Email address<input id="authEmail" type="email" autocomplete="username" required placeholder="Admin / Student email"></label>
+<label>Password<input id="authPassword" type="password" autocomplete="current-password" required minlength="8" placeholder="Password"></label>
+<button class="primary" type="submit" id="authLoginBtn">Login</button>
+</form>
+<button class="secondary" type="button" id="forgotPasswordBtn" style="width:100%;margin-top:10px">Forgot Password?</button>
+<form id="authResetForm" hidden style="margin-top:14px">
+<label>New password<input id="authNewPassword" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters" required></label>
+<label>Confirm new password<input id="authConfirmPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Re-enter new password" required></label>
+<button class="primary" type="submit" id="authUpdatePasswordBtn">Update Password</button>
+</form>
+<div id="authMessage" role="status"></div>
+<p>Accounts are created by the institute administrator. Public sign-up is not available on this screen.</p>
+</div></div>
+
+<header>
+ <div><h1>VINXIFY INSTITUTE</h1><div class="brandline">A unit of Vinxify Group · vinxifygroup@gmail.com</div></div>
+ <div><span id="today"></span> &nbsp; <button class="secondary" onclick="showPortal('admin')">Admin View</button> <button class="secondary" onclick="showPortal('student')">Student View</button> <button class="secondary" onclick="toggleLang()">हिन्दी / English</button> <button class="secondary" id="logoutBtn" type="button">Logout</button></div>
+</header>
+<div class="shell">
+<aside><nav id="nav">
+<button class="active" data-page="dashboard">▦ Dashboard</button>
+<button data-page="teachers">👩‍🏫 Teachers</button>
+<button data-page="students">🎓 Students</button>
+<button data-page="attendance">✓ Attendance</button>
+<button data-page="exams">📝 Exams</button>
+<button data-page="results">📊 Exam Results</button>
+<button data-page="leave">📅 Leave</button>
+<button data-page="courses">📚 Courses</button>
+<button data-page="fees">₹ Fees</button>
+<button data-page="certificates">🏅 Certificates</button>
+<button data-page="backup">⚙ Backup & Settings</button>
+</nav></aside>
+<main>
+<section class="page active" id="dashboard">
+<div class="panel" style="margin-bottom:16px"><strong id="portalTitle">Admin Dashboard</strong><p class="muted" id="portalNote">Institute management area. This version stores records in this browser only.</p></div>
+<h2 data-en="Dashboard" data-hi="डैशबोर्ड">Dashboard</h2>
+<p class="muted">Institute overview at a glance.</p>
+<div class="cards" id="stats"></div>
+<div class="panel"><h3>Quick start</h3><p class="muted">Use the menu to add teachers, students, courses, attendance, exams, fees and certificates. Data is saved in this browser.</p></div>
+</section>
+<section class="page" id="teachers"><h2>Teachers</h2><div id="teachers-form"></div><div id="teachers-table"></div></section>
+<section class="page" id="students"><h2>Students</h2><div id="students-form"></div><div id="students-table"></div></section>
+<section class="page" id="attendance"><h2>Attendance</h2><div id="attendance-form"></div><div id="attendance-table"></div></section>
+<section class="page" id="exams"><h2>Exams</h2><div id="exams-form"></div><div id="exams-table"></div></section>
+<section class="page" id="results"><h2>Exam Results</h2><div id="results-form"></div><div id="results-table"></div></section>
+<section class="page" id="leave"><h2>Leave Management</h2><div id="leave-form"></div><div id="leave-table"></div></section>
+<section class="page" id="courses"><h2>Courses</h2><div id="courses-form"></div><div id="courses-table"></div></section>
+<section class="page" id="fees"><h2>Fees & Payments</h2><div id="fees-form"></div><div id="fees-table"></div></section>
+<section class="page" id="certificates"><h2>Certificates</h2><div id="certificates-form"></div><div id="certificates-table"></div></section>
+<section class="page" id="backup">
+<h2>Backup & Settings</h2><div class="panel">
+<h3>Institute details</h3><div class="formgrid">
+<label>Institute name<input id="instName" value="VINXIFY INSTITUTE"></label>
+<label>Email<input id="instEmail" value="vinxifygroup@gmail.com"></label>
+<label>Phone<input id="instPhone" placeholder="Contact number"></label>
+<label>Address<input id="instAddress" placeholder="Institute address"></label>
+</div><button class="primary" onclick="saveSettings()">Save institute details</button>
+</div>
+<div class="panel"><h3>Data backup</h3><p class="muted">Download all ERP records as a JSON backup or restore a previously downloaded backup.</p>
+<div class="toolbar"><button class="primary" onclick="exportData()">Download backup</button><label class="secondary">Restore backup <input type="file" accept=".json,application/json" onchange="importData(event)" style="display:none"></label><button class="danger" onclick="clearData()">Delete all ERP data</button></div>
+</div>
+</section>
+<section class="page" id="studentportal">
+<h2>Student Dashboard</h2>
+<p class="muted">Enter the student's exact name or admission number to view matching records stored in this browser.</p>
+<div class="panel">
+<div class="formgrid"><label>Student name / Admission no.<input id="studentLookup" placeholder="Enter name or admission number"></label></div>
+<button class="primary" onclick="lookupStudent()">View my records</button>
+<div id="studentView" style="margin-top:16px"></div>
+</div>
+</section>
+<footer>© <span id="year"></span> Vinxify Institute · A unit of Vinxify Group</footer>
+</main>
+</div>
+<script>
+const keys=['teachers','students','attendance','exams','results','leave','courses','fees','certificates'];
+let db={}; keys.forEach(k=>db[k]=JSON.parse(localStorage.getItem('vix_'+k)||'[]'));
+let settings=JSON.parse(localStorage.getItem('vix_settings')||'{}');
+const schemas={
+teachers:{title:'Add Teacher',fields:[['name','Teacher name'],['phone','Phone'],['email','Email'],['subject','Subject / Specialization'],['joining','Joining date','date']]},
+students:{title:'Add Student',fields:[['name','Student name'],['roll','Roll / Admission no.'],['phone','Phone'],['email','Email'],['course','Course'],['admission','Admission date','date']]},
+attendance:{title:'Mark Attendance',fields:[['person','Student name / ID'],['date','Date','date'],['status','Status','select',['present','absent','leave']],['remark','Remark']]},
+exams:{title:'Add Exam',fields:[['name','Exam name'],['course','Course'],['date','Exam date','date'],['total','Maximum marks','number']]},
+results:{title:'Add Exam Result',fields:[['student','Student name / ID'],['exam','Exam name'],['marks','Marks obtained','number'],['total','Maximum marks','number'],['grade','Grade']]},
+leave:{title:'Apply / Record Leave',fields:[['person','Name / ID'],['role','Role','select',['Student','Teacher','Staff']],['from','From date','date'],['to','To date','date'],['reason','Reason'],['status','Status','select',['Pending','Approved','Rejected']]]},
+courses:{title:'Add Course',fields:[['name','Course name'],['code','Course code'],['duration','Duration'],['fee','Course fee','number'],['description','Description']]},
+fees:{title:'Record Fee Payment',fields:[['student','Student name / ID'],['course','Course'],['amount','Amount paid','number'],['date','Payment date','date'],['method','Payment method','select',['Cash','UPI','Bank transfer','Card']],['receipt','Receipt no.']]},
+certificates:{title:'Create Certificate Record',fields:[['student','Student name'],['course','Course'],['certificateNo','Certificate number'],['issueDate','Issue date','date'],['grade','Grade / Result']]}
+};
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderModule(k){
+ const s=schemas[k], form=document.getElementById(k+'-form'), table=document.getElementById(k+'-table');
+ form.innerHTML=`<div class="panel formpanel"><h3>${s.title}</h3><form id="${k}-entry"><div class="formgrid">${s.fields.map(f=>`<label>${f[1]}${f[2]==='select'?`<select name="${f[0]}" required><option value="">Select</option>${f[3].map(x=>`<option>${x}</option>`).join('')}</select>`:`<input name="${f[0]}" type="${f[2]||'text'}" ${f[2]==='number'?'min="0"':''} ${['name','person','student','exam','amount','date'].includes(f[0])?'required':''}>`}</label>`).join('')}</div><button class="primary">Save record</button></form></div>`;
+ document.getElementById(k+'-entry').onsubmit=e=>{e.preventDefault();let obj=Object.fromEntries(new FormData(e.target).entries());obj.id=Date.now().toString(36);db[k].unshift(obj);persist(k);e.target.reset();renderModule(k);renderStats()};
+ const rows=db[k];
+ if(!rows.length){table.innerHTML='<div class="panel empty">No records yet. Add the first record above.</div>';return}
+ const cols=s.fields.map(f=>f[0]);
+ table.innerHTML=`<div class="toolbar"><input id="${k}-search" placeholder="Search records..." oninput="filterTable('${k}')"><span class="muted">${rows.length} record(s)</span></div><div class="tablewrap"><table id="${k}-data"><thead><tr>${s.fields.map(f=>`<th>${f[1]}</th>`).join('')}<th>Action</th></tr></thead><tbody>${rows.map(r=>`<tr>${cols.map(c=>`<td>${esc(r[c])}</td>`).join('')}<td class="actions"><button class="secondary" onclick="printRecord('${k}','${r.id}')">Print</button><button class="danger" onclick="removeRecord('${k}','${r.id}')">Delete</button></td></tr>`).join('')}</tbody></table></div>`;
+}
+function filterTable(k){let q=document.getElementById(k+'-search').value.toLowerCase();document.querySelectorAll(`#${k}-data tbody tr`).forEach(tr=>tr.style.display=tr.innerText.toLowerCase().includes(q)?'':'none')}
+function persist(k){localStorage.setItem('vix_'+k,JSON.stringify(db[k]))}
+function removeRecord(k,id){if(confirm('Delete this record?')){db[k]=db[k].filter(x=>x.id!==id);persist(k);renderModule(k);renderStats()}}
+function renderStats(){let total=k=>db[k].length;let paid=db.fees.reduce((a,x)=>a+(Number(x.amount)||0),0);document.getElementById('stats').innerHTML=[['Students',total('students')],['Teachers',total('teachers')],['Courses',total('courses')],['Exams',total('exams')],['Attendance entries',total('attendance')],['Certificates',total('certificates')],['Fees collected','₹'+paid.toLocaleString('en-IN')],['Leave requests',total('leave')]].map(x=>`<div class="card"><span class="muted">${x[0]}</span><strong>${x[1]}</strong></div>`).join('')}
+function printRecord(k,id){let r=db[k].find(x=>x.id===id);let s=schemas[k];let w=window.open('','_blank');w.document.write(`<html><head><title>Vinxify Institute - Print</title><style>body{font-family:Arial;padding:35px}h1{text-align:center}table{width:100%;border-collapse:collapse}td{padding:10px;border:1px solid #aaa}</style></head><body><h1>VINXIFY INSTITUTE</h1><p style="text-align:center">A unit of Vinxify Group · vinxifygroup@gmail.com</p><hr><h2>${s.title}</h2><table>${s.fields.map(f=>`<tr><td><b>${f[1]}</b></td><td>${esc(r[f[0]])}</td></tr>`).join('')}</table><p style="margin-top:55px">Authorized Signature / Stamp</p><script>window.print()<\/script></body></html>`);w.document.close()}
+function exportData(){let data={db,settings,exportedAt:new Date().toISOString()};let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='Vinxify_Institute_ERP_Backup.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let f=e.target.files[0];if(!f)return;let reader=new FileReader();reader.onload=()=>{try{let d=JSON.parse(reader.result);if(!d.db)throw Error();keys.forEach(k=>{db[k]=Array.isArray(d.db[k])?d.db[k]:[];persist(k)});settings=d.settings||{};localStorage.setItem('vix_settings',JSON.stringify(settings));alert('Backup restored.');location.reload()}catch(_){alert('Invalid backup file.')}};reader.readAsText(f)}
+function clearData(){if(confirm('This will permanently delete all ERP records saved in this browser. Continue?')){keys.forEach(k=>{db[k]=[];persist(k)});renderStats();keys.forEach(renderModule)}}
+function saveSettings(){settings={name:document.getElementById('instName').value,email:document.getElementById('instEmail').value,phone:document.getElementById('instPhone').value,address:document.getElementById('instAddress').value};localStorage.setItem('vix_settings',JSON.stringify(settings));alert('Institute details saved.')}
+function toggleLang(){document.querySelectorAll('[data-en]').forEach(el=>{let hi=el.dataset.hi||el.dataset.en;el.innerText=el.innerText===hi?el.dataset.en:hi})}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.page).classList.add('active')});
+function showPortal(which){
+  const adminIds=['dashboard','teachers','students','attendance','exams','results','leave','courses','fees','certificates','backup'];
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('active'));
+  if(which==='student'){
+    document.getElementById('studentportal').classList.add('active');
+    document.getElementById('portalTitle').textContent='Student Dashboard';
+    document.getElementById('portalNote').textContent='Student view. This is a local demonstration, not a secure login.';
+    document.getElementById('nav').style.display='none';
+  }else{
+    document.getElementById('nav').style.display='';
+    document.getElementById('dashboard').classList.add('active');
+    document.querySelector('#nav button[data-page="dashboard"]').classList.add('active');
+    document.getElementById('portalTitle').textContent='Admin Dashboard';
+    document.getElementById('portalNote').textContent='Institute management area. This version stores records in this browser only.';
+  }
+}
+function lookupStudent(){
+  const q=(document.getElementById('studentLookup').value||'').trim().toLowerCase();
+  const out=document.getElementById('studentView');
+  if(!q){out.innerHTML='<p class="muted">Please enter your name or admission number.</p>';return;}
+  const matches=db.students.filter(s=>String(s.name||'').trim().toLowerCase()===q||String(s.roll||'').trim().toLowerCase()===q);
+  if(!matches.length){out.innerHTML='<p class="muted">No matching student found in this browser records.</p>';return;}
+  const student=matches[0], name=(student.name||'').toLowerCase(), roll=(student.roll||'').toLowerCase();
+  const related=(key,field)=>db[key].filter(r=>[name,roll].includes(String(r[field]||'').toLowerCase()));
+  const att=related('attendance','person'), fees=related('fees','student'), results=related('results','student'), leaves=related('leave','person'), certs=related('certificates','student');
+  const block=(title,rows,fields)=>'<div class="panel" style="margin-top:12px"><h3>'+title+'</h3>'+(rows.length?'<div class="tablewrap"><table><thead><tr>'+fields.map(f=>'<th>'+f[1]+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+fields.map(f=>'<td>'+esc(r[f[0]])+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'<p class="muted">No records available.</p>')+'</div>';
+  out.innerHTML='<h3>Welcome, '+esc(student.name)+'</h3><p class="muted">Admission no.: '+esc(student.roll||'—')+' · Course: '+esc(student.course||'—')+'</p>'+block('Attendance',att,[['date','Date'],['status','Status'],['remark','Remark']])+block('Fees',fees,[['date','Date'],['amount','Amount'],['method','Method'],['receipt','Receipt']])+block('Exam Results',results,[['exam','Exam'],['marks','Marks'],['total','Total'],['grade','Grade']])+block('Leave',leaves,[['from','From'],['to','To'],['reason','Reason'],['status','Status']])+block('Certificates',certs,[['course','Course'],['certificateNo','Certificate No.'],['issueDate','Issue date'],['grade','Grade']]);
+}
+keys.forEach(renderModule);renderStats();
+document.getElementById('today').textContent=new Date().toLocaleDateString();document.getElementById('year').textContent=new Date().getFullYear();
+if(settings.name)document.getElementById('instName').value=settings.name;if(settings.email)document.getElementById('instEmail').value=settings.email;if(settings.phone)document.getElementById('instPhone').value=settings.phone;if(settings.address)document.getElementById('instAddress').value=settings.address;
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+ const SUPABASE_URL="https://behtoirifytyikuauzks.supabase.co";
+ const SUPABASE_PUBLISHABLE_KEY="sb_publishable_L1bF48gDvo2grtBOuMjDEw_q-s2KC9d";
+ const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+ const form=document.getElementById('authLoginForm'), msg=document.getElementById('authMessage'), btn=document.getElementById('authLoginBtn');
+ const forgotBtn=document.getElementById('forgotPasswordBtn');
+ const resetForm=document.getElementById('authResetForm');
+ const resetBtn=document.getElementById('authUpdatePasswordBtn');
+ function showError(t){msg.textContent=t;}
+ function enterApp(profile){
+  document.body.classList.add('authenticated');
+  document.getElementById('portalTitle').textContent=profile.role==='admin'?'Admin Dashboard':'Student Dashboard';
+  document.getElementById('portalNote').textContent=profile.role==='admin'?'Signed in as administrator. ERP records in this version are still stored in this browser; cloud data sync is a separate next step.':'Signed in as student. Private cloud attendance, fees and results will appear after the student data tables are connected.';
+  if(profile.role==='student'){
+   document.getElementById('nav').style.display='none';
+   document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+   const page=document.getElementById('studentportal'); page.classList.add('active');
+   page.innerHTML='<h2>Student Dashboard</h2><div class="panel"><h3 id="authStudentName"></h3><p class="muted">Your account is authenticated.</p><p>Attendance, fee balance, exam results, leave and certificates will be enabled here after cloud data mapping is completed.</p></div>';
+   document.getElementById('authStudentName').textContent=profile.full_name||'Student';
+  }else{
+   document.getElementById('nav').style.display='';
+   document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+   document.getElementById('dashboard').classList.add('active');
+   document.querySelectorAll('#nav button').forEach(el=>el.classList.remove('active'));
+   document.querySelector('#nav button[data-page="dashboard"]').classList.add('active');
+  }
+  window.vinxifyCurrentRole=profile.role;
+ }
+ async function verifyAndEnter(user){
+  const {data,error}=await client.from('profiles').select('id, full_name, role').eq('id',user.id).single();
+  if(error||!data){await client.auth.signOut();document.body.classList.remove('authenticated');throw new Error('इस Login के लिए profiles में रिकॉर्ड नहीं मिला। Admin से UID और profile role जाँच करवाएँ।');}
+  const role=String(data.role||'').toLowerCase();
+  if(!['admin','student'].includes(role)){await client.auth.signOut();document.body.classList.remove('authenticated');throw new Error('इस खाते का role admin या student नहीं है।');}
+  enterApp({...data,role});
+ }
+ forgotBtn.addEventListener('click',async()=>{
+  const email=document.getElementById('authEmail').value.trim();
+  if(!email){showError('पहले Email address भरें, फिर Forgot Password दबाएँ।');document.getElementById('authEmail').focus();return;}
+  forgotBtn.disabled=true;forgotBtn.textContent='Sending reset email...';showError('');
+  try{
+   const redirectTo=window.location.origin+window.location.pathname;
+   const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo});
+   if(error)throw error;
+   showError('Password reset link इस Email पर भेज दिया गया है। Inbox और Spam folder देखें।');
+  }catch(error){showError(error.message||'Password reset email नहीं भेजा जा सका।');}
+  finally{forgotBtn.disabled=false;forgotBtn.textContent='Forgot Password?';}
+ });
+ resetForm.addEventListener('submit',async e=>{
+  e.preventDefault();showError('');
+  const password=document.getElementById('authNewPassword').value;
+  const confirm=document.getElementById('authConfirmPassword').value;
+  if(password.length<8){showError('Password कम से कम 8 characters का होना चाहिए।');return;}
+  if(password!==confirm){showError('दोनों Password एक जैसे नहीं हैं।');return;}
+  resetBtn.disabled=true;resetBtn.textContent='Updating...';
+  try{
+   const {error}=await client.auth.updateUser({password});
+   if(error)throw error;
+   await client.auth.signOut();
+   resetForm.reset();resetForm.hidden=true;form.hidden=false;forgotBtn.hidden=false;
+   showError('Password सफलतापूर्वक बदल गया है। अब नए Password से Login करें।');
+  }catch(error){showError(error.message||'Password update नहीं हुआ। Reset link दोबारा खोलें।');}
+  finally{resetBtn.disabled=false;resetBtn.textContent='Update Password';}
+ });
+ client.auth.onAuthStateChange((event,session)=>{
+  if(event==='PASSWORD_RECOVERY' && session){
+   form.hidden=true;forgotBtn.hidden=true;resetForm.hidden=false;
+   showError('नया Password बनाएँ और Confirm करें।');
+  }
+ });
+ form.addEventListener('submit',async e=>{e.preventDefault();showError('');btn.disabled=true;btn.textContent='Logging in...';
+  try{const {data,error}=await client.auth.signInWithPassword({email:document.getElementById('authEmail').value.trim(),password:document.getElementById('authPassword').value});if(error)throw error;await verifyAndEnter(data.user);}
+  catch(error){showError(error.message||'Login failed.');}
+  finally{btn.disabled=false;btn.textContent='Login';}
+ });
+ document.getElementById('logoutBtn').addEventListener('click',async()=>{await client.auth.signOut();document.body.classList.remove('authenticated');document.getElementById('authPassword').value='';showError('');});
+ client.auth.getSession().then(async({data,error})=>{if(!error&&data.session?.user){try{await verifyAndEnter(data.session.user);}catch(e){showError(e.message||'Session check failed.');}}});
+})();
+</script>
+</body></html>
